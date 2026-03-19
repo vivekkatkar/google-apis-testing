@@ -5,12 +5,13 @@ import dotenv from "dotenv";
 dotenv.config();
 
 const apikey = process.env.apikey;
-const url = "https://places.googleapis.com/v1/places:searchNearby";
+const places_api_url = "https://places.googleapis.com/v1/places:searchNearby";
+const geocoding_api_url = "https://maps.googleapis.com/maps/api/geocode/json";
 
 async function call_places_api(){
     console.log("api key : " , apikey);
 
-    const result = await axios.post(url, 
+    const result = await axios.post(places_api_url, 
         {
             "maxResultCount" : 5,
             "includedTypes" : ["restaurant"],
@@ -41,4 +42,20 @@ async function call_places_api(){
     });
 }
 
-call_places_api();
+async function call_geocoding_api(){
+    const url = geocoding_api_url + "?" + "address=kharadi,Pune" + "&" + "key="+ apikey;
+    const result = await axios.get(url);
+
+    const data = result.data;
+    
+    const geo = data.results[0].geometry;
+
+    const lat = geo.location.lat;
+    const lng = geo.location.lng;
+
+    console.log(lat);
+    console.log(lng);
+}
+
+// call_places_api();
+call_geocoding_api();
